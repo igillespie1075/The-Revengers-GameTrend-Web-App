@@ -65,3 +65,87 @@ article {
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- Home Page ---------- */
+
+.home-intro {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.home-intro h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.home-intro p {
+    color: #c7cbd6;
+    font-size: 1.1rem;
+}
+
+
+.platform-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 25px;
+}
+
+
+.platform-card {
+    text-align: center;
+    padding: 25px 15px;
+    background-color: #20283a;
+    border-radius: 10px;
+}
+
+.platform-card h3 {
+    margin-top: 0;
+    color: #72d6ff;
+}
+
+.top-game {
+    margin: 20px 0 8px;
+    font-size: 1.15rem;
+    font-weight: bold;
+}
+
+.game-votes {
+    margin: 0;
+    color: #b5bac8;
+    font-size: 0.9rem;
+}
+
+
+.vote-summary {
+    text-align: center;
+    margin-top: 50px;
+    padding: 30px;
+    background-color: #20283a;
+    border-radius: 10px;
+}
+
+.vote-summary h2 {
+    margin-top: 0;
+}
+
+#total-votes {
+    margin-bottom: 0;
+    color: #72d6ff;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+
+@media (max-width: 800px) {
+    .platform-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+@media (max-width: 500px) {
+    .platform-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -3,6 +3,7 @@ CREATE DATABASE IF NOT EXISTS GamingTrends;
 USE GamingTrends;
 
 -- Re-running this file rebuilds everything from scratch (existing votes are deleted).
+DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS responses;
 DROP TABLE IF EXISTS submissions;
 DROP TABLE IF EXISTS game_platforms;
@@ -11,9 +12,9 @@ DROP TABLE IF EXISTS platforms;
 
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    username TEXT NOT NULL UNIQUE,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL UNIQUE,
+    username VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL UNIQUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

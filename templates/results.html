@@ -13,17 +13,17 @@
     <!-- If your stylesheet has a different name/path, change it here. -->
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}"
+        href="{{ url_for('static', filename='styles.css') }}"
     >
 </head>
 
 <body>
     <header>
-        <h1>Gaming Trends</h1>
+        <h1>GameTrend</h1>
 
         <nav>
             <a href="{{ url_for('home') }}">Home</a>
-            <a href="{{ url_for('home') }}#survey">Submit</a>
+            <a href="{{ url_for('survey_page') }}">Submit</a>
             <a href="{{ url_for('results_page') }}">Results</a>
         </nav>
     </header>
