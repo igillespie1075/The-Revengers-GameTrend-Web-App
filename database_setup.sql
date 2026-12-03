@@ -5,9 +5,18 @@ USE GamingTrends;
 -- Re-running this file rebuilds everything from scratch (existing votes are deleted).
 DROP TABLE IF EXISTS responses;
 DROP TABLE IF EXISTS submissions;
+DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS game_platforms;
 DROP TABLE IF EXISTS games;
 DROP TABLE IF EXISTS platforms;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(20) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TABLE platforms (
     platform_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -39,11 +48,15 @@ CREATE TABLE game_platforms (
 
 CREATE TABLE submissions (
     submission_id INT AUTO_INCREMENT PRIMARY KEY,
+	user_id INT NULL,
     platform_id INT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (platform_id)
-        REFERENCES platforms(platform_id)
+        REFERENCES platforms(platform_id),
+
+	FOREIGN KEY (user_id) 
+        REFERENCES users(id)
 );
 
 CREATE TABLE responses (

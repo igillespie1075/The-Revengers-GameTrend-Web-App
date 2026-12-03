@@ -136,6 +136,10 @@ def home():
 def results_page():
     return render_template("results.html")
 
+@app.get("/survey")
+def survey_page():
+    return render_template("submit.html")
+
 
 # ---------- API routes ----------
 
