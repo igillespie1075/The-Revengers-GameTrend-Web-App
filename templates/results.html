@@ -30,6 +30,10 @@
 
     <main>
         <h2>Community Results</h2>
+        <div class="results-title">
+            <img id="platform-icon" alt="" width="48" height="48" hidden>
+            <h2 id="results-heading">Community Results</h2>
+        </div>
 
         <p>
             <label for="platform-filter">Platform:</label>
@@ -64,6 +68,34 @@
         };
 
         const platformFilter = document.getElementById("platform-filter");
+
+        const iconBase = "{{ url_for('static', filename='') }}";
+
+        const PLATFORM_ICONS = {
+            "PlayStation": "playstation_logo.png",
+            "Xbox": "xbox_logo.png",
+            "PC": "steam_logo.png",
+            "Nintendo Switch": "nintendo_logo.png"
+        };
+
+        const platformIcon = document.getElementById("platform-icon");
+        const resultsHeading = document.getElementById("results-heading");
+
+        function updatePlatformHeader() {
+            const name = platformFilter.value;
+            const file = PLATFORM_ICONS[name];
+
+            if (file) {
+                platformIcon.src = iconBase + file;
+                platformIcon.alt = name + " logo";
+                platformIcon.hidden = false;
+                resultsHeading.textContent = name + " Results";
+            } else {
+                platformIcon.hidden = true;
+                platformIcon.removeAttribute("src");
+                resultsHeading.textContent = "Community Results";
+            }
+        }
 
         async function loadPlatforms() {
             try {
@@ -127,7 +159,10 @@
             }
         }
 
-        platformFilter.addEventListener("change", loadResults);
+        platformFilter.addEventListener("change", () => {
+            updatePlatformHeader();
+            loadResults();
+        });
 
         loadPlatforms();
         loadResults();
