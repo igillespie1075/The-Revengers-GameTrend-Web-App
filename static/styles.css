@@ -149,3 +149,14 @@ article {
         grid-template-columns: 1fr;
     }
 }
+
+
+.results-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.results-title h2 {
+    margin: 0;
+}

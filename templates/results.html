@@ -29,7 +29,6 @@
     </header>
 
     <main>
-        <h2>Community Results</h2>
         <div class="results-title">
             <img id="platform-icon" alt="" width="48" height="48" hidden>
             <h2 id="results-heading">Community Results</h2>
@@ -142,7 +141,7 @@
                         const item = document.createElement("li");
 
                         item.textContent =
-                            `${result.game} — ${result.votes} votes`;
+                        `${result.game} — ${result.votes} ${result.votes === 1 ? "vote" : "votes"}`
 
                         list.appendChild(item);
                     }
