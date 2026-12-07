@@ -1,5 +1,6 @@
 import os
-
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 import mysql.connector
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, render_template, request
@@ -17,6 +18,24 @@ CATEGORIES = {
 
 
 # ---------- Database helpers ----------
+
+def current_voting_week():
+    """Return this week's Monday in Pacific time."""
+
+    today = datetime.now(
+        ZoneInfo("America/Los_Angeles")
+    ).date()
+
+    week_start = today - timedelta(
+        days=today.weekday()
+    )
+
+    next_monday = week_start + timedelta(days=7)
+
+    return week_start, next_monday
+
+
+
 
 def get_db():
     """Open one MySQL connection per request and reuse it."""
@@ -136,7 +155,7 @@ def home():
 def results_page():
     return render_template("results.html")
 
-@app.get("/survey")
+@app.get("/submit")
 def survey_page():
     return render_template("submit.html")
 
@@ -305,6 +324,14 @@ def add_response():
             "error": "Request body must contain JSON"
         }), 400
 
+    user = getattr(g, "account_user", None)
+
+    if user is None:
+        return jsonify({
+            "error": "You must be logged in to submit votes.",
+            "login_url": "/account/login?next=/submit",
+        }), 401
+
     platform = str(data.get("platform", "")).strip()
 
     choices = {
@@ -342,8 +369,36 @@ def add_response():
 
     db = get_db()
     cursor = db.cursor(dictionary=True)
+    week_start, next_monday = current_voting_week()
 
     try:
+
+
+        cursor.execute(
+            """
+            SELECT submission_id
+            FROM submissions
+            WHERE user_id = %s
+            AND week_start = %s
+            LIMIT 1
+            """,
+            (
+                user["user_id"],
+                week_start,
+            ),
+        )
+
+        existing_vote = cursor.fetchone()
+
+        if existing_vote is not None:
+            return jsonify({
+                "error": (
+                    "You have already voted this week. "
+                    f"You can vote again on "
+                    f"{next_monday.strftime('%A, %B %d')}."
+                ),
+                "next_vote_date": next_monday.isoformat(),
+            }), 409
         # 1. Platform must exist.
         cursor.execute(
             "SELECT platform_id FROM platforms WHERE platform_name = %s",
@@ -361,13 +416,17 @@ def add_response():
         game_ids = {}
 
         for category, game in choices.items():
+
+
+            
             cursor.execute(
+                
                 """
                 SELECT g.game_id
                 FROM games AS g
                 JOIN game_platforms AS gp
                     ON gp.game_id = g.game_id
-                WHERE g.game_name = %s
+                WHERE BINARY g.game_name = %s
                   AND gp.platform_id = %s
                 """,
                 (game, platform_row["platform_id"]),
@@ -387,8 +446,19 @@ def add_response():
 
         # 3. Save the submission and its three responses together.
         cursor.execute(
-            "INSERT INTO submissions (platform_id) VALUES (%s)",
-            (platform_row["platform_id"],),
+            """
+            INSERT INTO submissions (
+            user_id,
+            platform_id,
+            week_start
+        )
+            VALUES (%s, %s, %s)
+            """,
+            (
+                user["user_id"],
+                platform_row["platform_id"],
+                week_start,
+            ),
         )
         submission_id = cursor.lastrowid
 
@@ -405,6 +475,28 @@ def add_response():
 
         db.commit()
 
+    except mysql.connector.IntegrityError as error:
+        db.rollback()
+
+        if error.errno == 1062:
+            return jsonify({
+                "error": (
+                    "You have already voted this week. "
+                    f"You can vote again on "
+                    f"{next_monday.strftime('%A, %B %d')}."
+                ),
+                "next_vote_date": next_monday.isoformat(),
+            }), 409
+
+        raise
+
+    except mysql.connector.Error:
+        db.rollback()
+
+        return jsonify({
+            "error": "The response could not be saved"
+        }), 500        
+
     except mysql.connector.Error:
         db.rollback()
 
@@ -420,6 +512,72 @@ def add_response():
         "submission_id": submission_id,
     }), 201
 
+
+@app.get("/api/game-of-the-month")
+def game_of_the_month():
+    now = datetime.now(
+        ZoneInfo("America/Los_Angeles")
+    )
+
+    month_start = now.date().replace(day=1)
+
+    if month_start.month == 12:
+        next_month = month_start.replace(
+            year=month_start.year + 1,
+            month=1,
+        )
+    else:
+        next_month = month_start.replace(
+            month=month_start.month + 1,
+        )
+
+    cursor = get_db().cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            """
+            SELECT
+                g.game_name,
+                COUNT(r.response_id) AS votes
+            FROM responses AS r
+            JOIN games AS g
+                ON r.game_id = g.game_id
+            JOIN submissions AS s
+                ON r.submission_id = s.submission_id
+            WHERE s.created_at >= %s
+              AND s.created_at < %s
+            GROUP BY
+                g.game_id,
+                g.game_name
+            ORDER BY
+                votes DESC,
+                g.game_name ASC
+            LIMIT 1
+            """,
+            (
+                month_start,
+                next_month,
+            ),
+        )
+
+        top_game = cursor.fetchone()
+
+    finally:
+        cursor.close()
+
+    return jsonify({
+        "month": now.strftime("%B %Y"),
+        "game": (
+            top_game["game_name"]
+            if top_game
+            else None
+        ),
+        "votes": (
+            top_game["votes"]
+            if top_game
+            else 0
+        ),
+    })
 
 if __name__ == "__main__":
     # Debug mode shows a code-running error page, so it is off unless

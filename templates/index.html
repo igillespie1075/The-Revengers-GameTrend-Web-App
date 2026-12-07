@@ -47,6 +47,20 @@
             <h2>Total Community Votes</h2>
             <p id="total-votes">Loading...</p>
         </section>
+        <section class="monthly-game">
+   
+
+    <h2>
+        Top Game of
+        <span id="monthly-month">This Month</span>
+    </h2>
+
+    <p id="monthly-game-name">
+        Loading...
+    </p>
+
+    <p id="monthly-vote-count"></p>
+</section>
     </main>
 
     <script>
@@ -57,82 +71,130 @@
             document.getElementById("total-votes");
 
 
-        async function loadHomePage() {
+    async function loadHomePage() {
+        try {
+            const response = await fetch(
+                "/api/summary?category=all&limit=1"
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not load homepage results.");
+            }
+
+            const data = await response.json();
+
+            platformGrid.innerHTML = "";
+
+            for (const platform of data.platforms) {
+                const card = document.createElement("article");
+                card.className = "platform-card";
+
+                const platformName = document.createElement("h3");
+                platformName.textContent = platform.platform;
+
+                const gameList = document.createElement("ol");
+                gameList.className = "top-games-list";
+
+                if (platform.top_games.length > 0) {
+                    platform.top_games.forEach((game, index) => {
+                        const item = document.createElement("li");
+                        item.className = "top-game";
+
+                        const gameName = document.createElement("span");
+                        gameName.className = "game-name";
+                        gameName.textContent = game.game;
+
+                        const voteCount = document.createElement("span");
+                        voteCount.className = "game-votes";
+                        voteCount.textContent =
+                            game.votes === 1
+                                ? "1 vote"
+                                : `${game.votes} votes`;
+
+                        
+
+                        item.appendChild(gameName);
+                        item.appendChild(voteCount);
+                        gameList.appendChild(item);
+                    });
+                } else {
+                    const item = document.createElement("li");
+                    item.className = "top-game";
+                    item.textContent = "No votes yet";
+                    gameList.appendChild(item);
+                }
+
+                card.appendChild(platformName);
+                card.appendChild(gameList);
+                platformGrid.appendChild(card);
+            }
+
+            const numberOfVotes = data.total_surveys * 3;
+
+            totalVotes.textContent =
+                numberOfVotes === 1
+                    ? "1 vote submitted"
+                    : `${numberOfVotes} votes submitted`;
+
+        } catch (error) {
+            console.error(error);
+            totalVotes.textContent = "Could not load voting results.";
+        }
+    }
+        async function loadGameOfTheMonth() {
+            const monthElement =
+            document.getElementById("monthly-month");
+
+            const gameElement =
+            document.getElementById("monthly-game-name");
+
+            const votesElement =
+            document.getElementById("monthly-vote-count");
+
             try {
                 const response = await fetch(
-                    "/api/summary?category=all&limit=1"
+                    "/api/game-of-the-month"
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    "Could not load the monthly game"
                 );
+            }
 
-                if (!response.ok) {
-                    throw new Error("Could not load homepage results.");
-                }
+            monthElement.textContent = data.month;
 
-                const data = await response.json();
+            if (data.game) {
+                gameElement.textContent = data.game;
 
-                platformGrid.innerHTML = "";
+                const voteWord =
+                    data.votes === 1 ? "vote" : "votes";
 
-                for (const platform of data.platforms) {
-                    const card = document.createElement("article");
-                    card.className = "platform-card";
+                votesElement.textContent =
+                    `${data.votes} ${voteWord} this month`;
+            } else {
+                gameElement.textContent =
+                "No votes submitted yet";
 
-                    const platformName =
-                        document.createElement("h3");
-
-                    platformName.textContent = platform.platform;
-
-                    const gameName =
-                        document.createElement("p");
-
-                    gameName.className = "top-game";
-
-                    const voteCount =
-                        document.createElement("p");
-
-                    voteCount.className = "game-votes";
-
-
-                    if (platform.top_games.length > 0) {
-                        const topGame = platform.top_games[0];
-
-                        gameName.textContent = topGame.game;
-
-                        voteCount.textContent =
-                            topGame.votes === 1
-                                ? "1 vote"
-                                : `${topGame.votes} votes`;
-                    } else {
-                        gameName.textContent = "No votes yet";
-                        voteCount.textContent = "";
-                    }
-
-
-                    card.appendChild(platformName);
-                    card.appendChild(gameName);
-                    card.appendChild(voteCount);
-
-                    platformGrid.appendChild(card);
-                }
-
-                const voteCount = data.total_surveys * 3;
-
-                totalVotes.textContent =
-                    voteCount === 1
-                        ? "1 vote submitted"
-                        : `${voteCount} votes submitted`;
+                votesElement.textContent = "";
+            }
 
             } catch (error) {
                 console.error(error);
 
-                platformGrid.innerHTML =
-                    "<p>Could not load the current results.</p>";
+                gameElement.textContent =
+                    "Monthly results unavailable";
 
-                totalVotes.textContent =
-                    "Could not load vote count.";
+                votesElement.textContent = "";
             }
         }
 
 
         loadHomePage();
+        loadGameOfTheMonth();
     </script>
 </body>
 </html>

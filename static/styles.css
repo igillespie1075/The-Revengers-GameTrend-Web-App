@@ -1,3 +1,8 @@
+html {
+    overflow-y: scroll;
+}
+
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -149,3 +154,52 @@ article {
         grid-template-columns: 1fr;
     }
 }
+
+
+.results-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.results-title h2 {
+    margin: 0;
+}
+
+.monthly-game {
+    padding: 30px;
+    text-align: center;
+    background-color: #20283a;
+    border-radius: 10px;
+}
+
+.monthly-label {
+    margin: 0 0 8px;
+    color: #b5bac8;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.monthly-game h2 {
+    margin: 0 0 18px;
+}
+
+#monthly-month {
+    color: #72d6ff;
+}
+
+#monthly-game-name {
+    margin: 0;
+    color: #f4f4f4;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+#monthly-vote-count {
+    margin: 8px 0 0;
+    color: #b5bac8;
+}
+
+

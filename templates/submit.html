@@ -236,6 +236,13 @@
             body: JSON.stringify(responseData),
           });
 
+          if (response.status === 401) {
+            window.location.href =
+              "/account/login?next=/submit";
+
+            return;
+          }
+
           const result = await response.json();
 
           if (!response.ok) {
