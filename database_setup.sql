@@ -1652,6 +1652,3 @@ FROM games AS g
 LEFT JOIN game_platforms AS gp ON gp.game_id = g.game_id
 WHERE gp.game_id IS NULL;
 
-SELECT
-    p.platform_name,
-    COUNT(*) AS game_count
