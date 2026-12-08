@@ -1,3 +1,8 @@
+Website Link: the-revengers-gametrend-web-app-production.up.railway.app
+
+
+Original Instructions:
+
 Required files: templates folder, static folder, .env.example, .gitignore, ProjectBe.py, README.md, database_setup.sql, requirements.txt
 
 
@@ -22,3 +27,5 @@ python ProjectBe.py
 Open http://127.0.0.1:5000
 
 Ctrl + C in terminal to stop the flask server
+
+
