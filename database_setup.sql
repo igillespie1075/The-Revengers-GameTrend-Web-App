@@ -1,4 +1,5 @@
-
+CREATE DATABASE IF NOT EXISTS gamingtrends;
+USE gamingtrends;
 
 -- Re-running this file rebuilds everything from scratch (existing votes are deleted).
 
